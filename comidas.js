@@ -6,11 +6,9 @@
 
     const API_URL = "https://script.google.com/macros/s/AKfycbyfEWrjGVOfzTpDpLri3TFVsgeU9cxBVBmQDE1JJHCIO50gqsjXTy7-4k5G9YYiPawWsA/exec";
 
-    const META_INICIAL = 100;
-
     const $ = (id) => document.getElementById(id);
 
-    let lista = [], meta = 0, dia = null, platos = [], borrador = null, porBorrar = "", destinoFoto = "plato", ocupado = false, tAviso = null;
+    let lista = [], metas = null, diario = [], pesoInicial = 0, dia = null, platos = [], borrador = null, porBorrar = "", destinoFoto = "plato", ocupado = false, tAviso = null;
 
     // ---------- Utilidades ----------
 
@@ -30,7 +28,13 @@
 
     const delDia = (f) => lista.filter((c) => c.fecha === f);
 
-    const metaHoy = () => meta || META_INICIAL;
+    const metaHoy = () => (metas && metas.proteina) || 100;
+
+    const miles = (n) => red(n).toLocaleString("en-US");
+
+    const aFecha = (t) => { const [d, m, a] = t.split("/").map(Number); return new Date(a, m - 1, d); };
+
+    const media = (l, k) => { const v = l.map((x) => x[k]).filter((x) => x > 0); return v.length ? (v.reduce((a, b) => a + b, 0) / v.length).toFixed(1) + " de 5" : "—"; };
 
     const sesion = () => { try { return localStorage.getItem("finanzasia_pin") || ""; } catch (e) { return ""; } };
 
@@ -59,7 +63,7 @@
 
     }
 
-    function recibir(r) { lista = r.comidas || []; meta = num(r.meta); pintar(); }
+    function recibir(r) { lista = r.comidas || []; metas = r.metas || null; diario = r.diario || []; pesoInicial = num(r.pesoInicial); pintar(); }
 
     async function trabajar(mensaje, tarea, enHoja) {
 
@@ -105,7 +109,7 @@
 
         const p = red(suma(comidas, "proteina")), gasto = suma(comidas, "precio"), falta = m - p, kcal = red(suma(comidas, "calorias"));
 
-        $("metaBtn").textContent = `${meta ? "Meta" : "Pon tu meta"} ${m} g`;
+        $("metaBtn").hidden = !metas;
 
         $("tituloDia").textContent = f === hoy ? "Hoy" : new Date(...f.split("/").reverse().map((x, i) => Number(x) - (i === 1 ? 1 : 0))).toLocaleDateString("es-PE", { weekday: "long" });
 
@@ -113,9 +117,22 @@
 
         $("avance").style.strokeDasharray = `${Math.min(100, p / m * 100)} 100`;
 
-        $("falta").textContent = falta > 0 ? `Te faltan ${falta} g para tu meta` : "Llegaste a tu meta";
+        $("falta").textContent = falta > 0 ? `Faltan ${falta} g` : "Meta de proteína lista";
 
-        const trozo = [`${p} g de proteína`, `${soles(gasto)} en comida`, falta > 0 ? `faltan ${falta} g` : "meta cumplida", `${kcal} kcal`].map((t) => `${t}<b>✦</b>`).join("");
+        // Las calorías son una referencia, no un castigo: pasarse no se marca en rojo
+        const tope2 = metas ? metas.calorias : 0;
+
+        $("avanceKcal").style.strokeDasharray = `${tope2 ? Math.min(100, kcal / tope2 * 100) : 0} 100`;
+
+        $("kcalTxt").textContent = tope2 ? `${miles(kcal)} de ${miles(tope2)} kcal` : `${miles(kcal)} kcal`;
+
+        const ahora = diario.find((x) => x.fecha === hoy) || {};
+
+        $("animos").hidden = f !== hoy || !metas;
+
+        ["energia", "animo"].forEach((k) => { $(k).innerHTML = [1, 2, 3, 4, 5].map((n) => `<button type="button" data-nota="${k}" data-valor="${n}" aria-pressed="${ahora[k] === n}">${n}</button>`).join(""); });
+
+        const trozo = [`${p} g de proteína`, `${soles(gasto)} en comida`, falta > 0 ? `faltan ${falta} g` : "meta cumplida", `${miles(kcal)} kcal`].map((t) => `${t}<b>✦</b>`).join("");
 
         $("cinta").innerHTML = `<span>${trozo.repeat(6)}</span>`;
 
@@ -150,6 +167,51 @@
 
         $("datosSemana").innerHTML = dato("Promedio", (con.length ? red(con.reduce((a, b) => a + b, 0) / con.length) : 0) + " g") + dato("Con meta", tot.filter((t) => t >= m).length + " de 7") + dato("Gastado", soles(suma(sem, "precio"))) + dato("Por cada sol", porSol(sem));
 
+        const dSem = diario.filter((x) => claves.has(x.fecha));
+
+        $("datosAnimo").innerHTML = dato("Energía", media(dSem, "energia")) + dato("Conmigo mismo", media(dSem, "animo"));
+
+        pintarPeso();
+
+    }
+
+    function pintarPeso() {
+
+        const l = diario.filter((x) => x.peso > 0), ult = l.length ? l[l.length - 1] : null, peso = ult ? ult.peso : pesoInicial, obj = metas ? metas.peso : 0;
+
+        $("pesoBtn").hidden = !metas;
+
+        if (!peso) { $("pesoNum").textContent = "—"; $("pesoTxt").textContent = ""; $("pesoNota").textContent = ""; $("pesoGrafico").innerHTML = ""; return; }
+
+        const bajo = Math.round((pesoInicial - peso) * 10) / 10, falta = Math.round((peso - obj) * 10) / 10;
+
+        $("pesoNum").innerHTML = `${peso}<small>kg</small>`;
+
+        $("pesoTxt").textContent = falta <= 0 ? `Llegaste a tu meta de ${obj} kg. Elige la siguiente en Metas.` : `Meta: ${obj} kg. ${bajo > 0 ? `Bajaste ${bajo} kg, te faltan ${falta}.` : `Te faltan ${falta} kg.`}`;
+
+        // Si baja demasiado rápido, avisa: más de 1.2 kg por semana en dos semanas o más
+        const antes = ult && [...l].reverse().find((x) => aFecha(ult.fecha) - aFecha(x.fecha) >= 14 * 864e5);
+
+        const ritmo = antes ? (antes.peso - ult.peso) / ((aFecha(ult.fecha) - aFecha(antes.fecha)) / (7 * 864e5)) : 0;
+
+        $("pesoNota").textContent = ritmo > 1.2 ? "Estás bajando muy rápido. Come un poco más y consúltalo con un médico o nutricionista." : "Una vez por semana basta, el mismo día y a la misma hora.";
+
+        // Línea del peso con la meta punteada
+        const pts = l.slice(-16);
+
+        if (pts.length < 2) { $("pesoGrafico").innerHTML = ""; return; }
+
+        const x0 = aFecha(pts[0].fecha).getTime(), dx = Math.max(1, aFecha(pts[pts.length - 1].fecha).getTime() - x0), v = pts.map((q) => q.peso).concat(obj), mx = Math.max(...v) + .5, mn = Math.min(...v) - .5;
+
+        const X = (q) => 6 + (aFecha(q.fecha).getTime() - x0) / dx * 338, Y = (n) => 14 + (mx - n) / (mx - mn) * 122, fin = pts[pts.length - 1];
+
+        $("pesoGrafico").innerHTML = `<svg viewBox="0 0 350 166" role="img" aria-label="Peso de ${pts[0].peso} a ${fin.peso} kilos">
+            <path d="M6 ${Y(obj)}H344" stroke="#7B96FF" stroke-width="1.5" stroke-dasharray="4 7"/><text x="6" y="${Y(obj) - 8}">Meta ${obj} kg</text>
+            <polyline points="${pts.map((q) => X(q).toFixed(1) + "," + Y(q.peso).toFixed(1)).join(" ")}" stroke="#7DF9FF" stroke-width="4"/>
+            <circle cx="${X(fin)}" cy="${Y(fin.peso)}" r="6" fill="#7DF9FF" stroke="none"/>
+            <text x="6" y="163">${esc(pts[0].fecha.slice(0, 5))}</text><text x="344" y="163" text-anchor="end">${esc(fin.fecha.slice(0, 5))}</text></svg>`;
+
+
     }
 
     // ---------- Hoja para revisar y guardar ----------
@@ -177,8 +239,22 @@
 
     function pedirMeta() {
 
-        $("hoja").innerHTML = `<form id="formMeta" novalidate><h2 id="hojaTitulo" tabindex="-1" autofocus>Tu meta</h2>
-            <label for="h-meta">Gramos de proteína al día</label><input id="h-meta" name="meta" type="number" inputmode="numeric" min="20" max="300" value="${metaHoy()}">
+        const c = (k, t, extra) => `<label for="h-${k}">${t}</label><input id="h-${k}" name="${k}" type="number" inputmode="numeric" value="${metas[k]}"><p class="nota-pie">${extra}</p>`;
+
+        $("hoja").innerHTML = `<form id="formMeta" novalidate><h2 id="hojaTitulo" tabindex="-1" autofocus>Tus metas</h2>
+            <p>Se ajustan solas con cada peso que anotes. Si cambias una, se queda fija; déjala vacía para volver a la calculada.</p>
+            ${c("proteina", "Proteína al día (g)", `Calculada: ${metas.auto.proteina} g`)}${c("calorias", "Calorías al día", `Calculadas: ${miles(metas.auto.calorias)}. Es una referencia, no un límite exacto`)}${c("peso", "Próxima meta de peso (kg)", `Sugerida: ${metas.auto.peso} kg`)}
+            <div id="hojaEstado" class="hoja-estado" role="alert"></div>
+            <div class="pie"><button type="button" class="enlace" data-cerrar>Cancelar</button><button type="submit" class="principal">Guardar</button></div></form>`;
+
+        $("hoja").showModal();
+
+    }
+
+    function pedirPeso() {
+
+        $("hoja").innerHTML = `<form id="formPeso" novalidate><h2 id="hojaTitulo">Tu peso hoy</h2>
+            <label for="h-kg">Kilos</label><input id="h-kg" name="kg" type="number" inputmode="decimal" step="0.1" autofocus>
             <div id="hojaEstado" class="hoja-estado" role="alert"></div>
             <div class="pie"><button type="button" class="enlace" data-cerrar>Cancelar</button><button type="submit" class="principal">Guardar</button></div></form>`;
 
@@ -303,6 +379,10 @@
 
         else if (b.id === "metaBtn") pedirMeta();
 
+        else if (b.id === "pesoBtn") pedirPeso();
+
+        else if (d.nota) trabajar("", async () => { recibir(await api("comidaDia", { [d.nota]: Number(d.valor) })); avisar("Anotado"); }, true);
+
         else if (b.id === "aMano") revisar({});
 
         else if (d.repetir) { const c = lista.find((x) => x.id === d.repetir); if (c) revisar({ ...c, confianza: "" }); }
@@ -330,7 +410,10 @@
 
         else if (e.target.id === "formGuardar") guardar(e.target);
 
-        else if (e.target.id === "formMeta") trabajar("", async () => { const r = await api("comidaMeta", { meta: Number($("h-meta").value) }); $("hoja").close(); recibir(r); avisar("Meta guardada"); }, true);
+        // Solo queda fija la meta que cambiaste; las demás siguen calculándose solas
+        else if (e.target.id === "formMeta") trabajar("", async () => { const o = {}; ["proteina", "calorias", "peso"].forEach((k) => { const n = Number($("h-" + k).value); o[k] = n && n !== metas.auto[k] ? n : 0; }); const r = await api("comidaMeta", o); $("hoja").close(); recibir(r); avisar("Metas guardadas"); }, true);
+
+        else if (e.target.id === "formPeso") trabajar("", async () => { const n = Number($("h-kg").value); if (!n) throw new Error("Escribe tu peso en kilos."); const r = await api("comidaDia", { peso: n }); $("hoja").close(); recibir(r); avisar("Peso anotado"); }, true);
 
     });
 

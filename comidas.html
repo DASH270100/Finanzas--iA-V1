@@ -15,7 +15,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="comidas.css?v=3">
+    <link rel="stylesheet" href="comidas.css?v=4">
 </head>
 <body data-pantalla="hoy">
 
@@ -23,7 +23,7 @@
 
 <header class="barra">
     <a href="./" class="volver"><svg aria-hidden="true"><use href="#c-volver"></use></svg>Finanzas</a>
-    <button type="button" class="meta-btn" id="metaBtn">Meta 100 g</button>
+    <button type="button" class="meta-btn" id="metaBtn">Metas</button>
 </header>
 
 <main>
@@ -34,12 +34,12 @@
         <h1 id="tituloDia">Hoy</h1>
         <div class="hero">
             <div class="orbita" aria-hidden="true">
-                <svg viewBox="0 0 200 200"><circle class="pista" cx="100" cy="100" r="92"/><circle class="avance" id="avance" cx="100" cy="100" r="92" pathLength="100"/></svg>
-                <span id="punto"></span>
+                <svg viewBox="0 0 200 200"><circle class="pista" cx="100" cy="100" r="92"/><circle class="pista" cx="100" cy="100" r="80"/><circle class="avance kcal" id="avanceKcal" cx="100" cy="100" r="80" pathLength="100"/><circle class="avance" id="avance" cx="100" cy="100" r="92" pathLength="100"/></svg>
             </div>
             <span class="hero-rotulo">Proteína</span>
             <strong class="hero-num"><span id="prot">0</span><small>g</small></strong>
             <p id="falta"></p>
+            <p class="kcal-txt" id="kcalTxt"></p>
         </div>
         <button type="button" class="foto foto-hoy" data-foto="plato"><svg aria-hidden="true"><use href="#c-camara"></use></svg><span>Foto del plato</span></button>
         <form id="formPlato" class="escribir">
@@ -49,6 +49,12 @@
         <button type="button" class="enlace centro" id="aMano">Anotar a mano</button>
         <div class="cinta" id="cinta" aria-hidden="true"></div>
         <dl class="datos" id="datos"></dl>
+        <div id="animos">
+            <h2>¿Cómo vas hoy?</h2>
+            <div class="nota" role="group" aria-label="Energía"><span>Energía</span><div id="energia"></div></div>
+            <div class="nota" role="group" aria-label="Conmigo mismo"><span>Conmigo mismo</span><div id="animo"></div></div>
+            <p class="nota-pie">1 es bajo, 5 es muy bien</p>
+        </div>
         <div id="frecuentes" hidden>
             <h2>Repetir</h2>
             <div class="portadas" id="portadas"></div>
@@ -73,16 +79,23 @@
 
     <!-- SEMANA -->
     <section data-seccion="semana" hidden>
-        <h1>Tu semana</h1>
+        <h1>Progreso</h1>
+        <div class="peso"><strong id="pesoNum"></strong><p id="pesoTxt"></p></div>
+        <div id="pesoGrafico"></div>
+        <button type="button" class="principal" id="pesoBtn">Anotar mi peso</button>
+        <p class="nota-pie" id="pesoNota"></p>
+        <h2>Proteína, 7 días</h2>
         <div class="barras" id="barras"></div>
         <dl class="datos" id="datosSemana"></dl>
+        <h2>Cómo te sentiste</h2>
+        <dl class="datos dos" id="datosAnimo"></dl>
     </section>
 </main>
 
 <nav aria-label="Comidas">
     <button type="button" data-ir="hoy" aria-current="page"><svg aria-hidden="true"><use href="#c-hoy"></use></svg>Hoy</button>
     <button type="button" data-ir="menu"><svg aria-hidden="true"><use href="#c-menu"></use></svg>Menú</button>
-    <button type="button" data-ir="semana"><svg aria-hidden="true"><use href="#c-semana"></use></svg>Semana</button>
+    <button type="button" data-ir="semana"><svg aria-hidden="true"><use href="#c-semana"></use></svg>Progreso</button>
 </nav>
 
 <input id="archivo" type="file" accept="image/*" hidden>
@@ -100,6 +113,6 @@
     <symbol id="c-semana" viewBox="0 0 24 24"><path d="M5 20v-7M12 20V5M19 20v-10"/></symbol>
 </svg>
 
-<script src="comidas.js?v=3"></script>
+<script src="comidas.js?v=4"></script>
 </body>
 </html>
