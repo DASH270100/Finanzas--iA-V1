@@ -17,6 +17,34 @@ function valorDashboard(etiqueta) {
 
 }
 
+// Cambio de mes automático: solo para Diego (rol admin). Las demás cuentas siguen igual que antes.
+const mesAutomatico = () => !!estado.usuario && estado.usuario.rol === "admin";
+
+// Cómo funciona (si ya usas «nuevo mes»):
+// - Un sueldo registrado desde 7 días antes del día 1 vale para el mes nuevo (ej. te pagan el 30).
+// - Si no hay, el mes empieza el día 1. No borra ni cambia nada en la hoja: lo anterior queda «aparte».
+const DIAS_SUELDO_ANTES = 7;
+
+function cicloDelMes(actual, movimientos, hoy = new Date()) {
+
+    if (!actual || !mesAutomatico()) return actual;
+
+    const dia1 = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+
+    const limite = new Date(hoy.getFullYear(), hoy.getMonth(), 1 - DIAS_SUELDO_ANTES);
+
+    if (actual.inicio >= limite) return actual;
+
+    const sueldo = movimientos
+        .filter((m) => m.fecha && m.fecha >= limite && m.fecha < dia1 && ciclo.esSueldo(m))
+        .sort((a, b) => b.fila - a.fila)[0];
+
+    if (sueldo) return { inicio: sueldo.fecha, fila: sueldo.fila, sueldo };
+
+    return { inicio: dia1, fila: null, sueldo: null, auto: true };
+
+}
+
 // Movimientos que cuentan para el saldo: desde el inicio del ciclo de sueldo (o todos)
 function enCiclo(m) {
 
@@ -94,7 +122,7 @@ function renderDashboard() {
     // Etiqueta y botón del ciclo
     const desde = estado.ciclo ? estado.ciclo.inicio.toLocaleDateString("es-PE", { day: "numeric", month: "short" }).replace(".", "") : "";
 
-    const etiqueta = estado.ciclo ? `Saldo desde tu sueldo del ${desde}` : "Saldo actual";
+    const etiqueta = estado.ciclo && estado.ciclo.auto ? `Saldo de ${nombreMes(claveMes(estado.ciclo.inicio)).toLowerCase()}` : estado.ciclo ? `Saldo desde tu sueldo del ${desde}` : "Saldo actual";
 
     $("saldoLabel").textContent = etiqueta;
 
@@ -103,7 +131,9 @@ function renderDashboard() {
     const mesEstado = $("mesEstado");
 
     if (mesEstado) {
-        mesEstado.textContent = estado.ciclo
+        mesEstado.textContent = estado.ciclo && estado.ciclo.auto
+            ? `Tu mes empezó solo el ${desde}. De antes te quedaba ${money(aparte)}, que está aparte. Cuando te paguen, registra tu sueldo y se suma aquí.`
+            : estado.ciclo
             ? `Tu mes empezó con tu sueldo del ${desde}. Antes de eso te quedaba ${money(aparte)}, que está aparte. Cuando te vuelvan a pagar, registra el nuevo mes.`
             : "¿Te pagaron? Empieza el mes con tu sueldo: tu saldo contará desde ahí y lo de antes queda aparte.";
     }
@@ -642,6 +672,9 @@ function periodoInicio() {
 
     const v = estado.mesInicio;
 
+    // Mes automático: es igual al mes de calendario
+    if (estado.ciclo && estado.ciclo.auto && (!v || v === "ciclo")) return claveMes(estado.ciclo.inicio);
+
     if (v === "ciclo") return estado.ciclo ? "ciclo" : estado.mes;
 
     if (v) return v;
@@ -668,9 +701,18 @@ function actualizarSelectorMes() {
 
     const lista = [...meses].sort().reverse();
 
+    // Cambió el mes con la app abierta: vuelve al mes actual
+    if (mesAutomatico() && estado.mesVisto !== actual) {
+
+        if (estado.mesVisto) { estado.mes = null; estado.mesInicio = null; }
+
+        estado.mesVisto = actual;
+
+    }
+
     if (!estado.mes || (estado.mes !== "all" && !meses.has(estado.mes))) {
 
-        estado.mes = gastosDelPeriodo(actual).length
+        estado.mes = mesAutomatico() || gastosDelPeriodo(actual).length
             ? actual
             : (lista.find((c) => gastosDelPeriodo(c).length) || actual);
 
@@ -680,7 +722,7 @@ function actualizarSelectorMes() {
         lista.map((c) => `<option value="${c}">${esc(nombreMes(c))}</option>`).join("") +
         '<option value="all">Todo el historial</option>';
 
-    const deSueldo = estado.ciclo ? `<option value="ciclo">Desde mi sueldo (${fechaSueldo(estado.ciclo.inicio)})</option>` : "";
+    const deSueldo = estado.ciclo && !estado.ciclo.auto ? `<option value="ciclo">Desde mi sueldo (${fechaSueldo(estado.ciclo.inicio)})</option>` : "";
 
     $("filtroMes").innerHTML = deSueldo + opciones;
 

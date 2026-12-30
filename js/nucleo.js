@@ -498,6 +498,9 @@ function aplicarDatos(data) {
 
     estado.ciclo = inicioCiclo ? { inicio: ancla && ancla.fecha ? ancla.fecha : inicioCiclo, fila: ancla ? ancla.fila : null, sueldo: ancla || null } : null;
 
+    // Si ya empezó otro mes, el saldo pasa solo al mes nuevo (no hace falta tocar «Registrar nuevo mes»)
+    estado.ciclo = cicloDelMes(estado.ciclo, estado.movimientos);
+
     if (window.__irAlBuzon && estado.usuario && estado.usuario.rol === "admin" && !modoDemo) {
 
         try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
