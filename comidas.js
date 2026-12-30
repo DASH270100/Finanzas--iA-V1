@@ -8,7 +8,7 @@
 
     const $ = (id) => document.getElementById(id);
 
-    let lista = [], metas = null, diario = [], pesoInicial = 0, dia = null, platos = [], borrador = null, porBorrar = "", destinoFoto = "plato", ocupado = false, tAviso = null;
+    let lista = [], metas = null, diario = [], pesoInicial = 0, dia = null, platos = [], borrador = null, prueba = null, porBorrar = "", destinoFoto = "plato", ocupado = false, tAviso = null;
 
     // ---------- Utilidades ----------
 
@@ -298,15 +298,84 @@
 
     // ---------- Analizar ----------
 
+    const CAMPO = { plato: "textoPlato", menu: "textoMenu", simular: "textoSimular" };
+
+    // ---------- Simulación: cómo quedaría tu día, sin guardar nada ----------
+
+    const parte = (c, f) => ({ calorias: red(c.calorias * f), proteina: red(c.proteina * f), carbohidratos: red(c.carbohidratos * f), grasas: red(c.grasas * f) });
+
+    const hoyLleva = () => { const l = delDia(fecha(new Date())); return { kcal: red(suma(l, "calorias")), prot: red(suma(l, "proteina")) }; };
+
+    function limpiarSimulacion() {
+
+        prueba = null;
+
+        $("simResultado").innerHTML = ""; $("simEntrada").hidden = false; $("textoSimular").value = "";
+
+        const v = hoyLleva(), queda = (metas ? metas.calorias : 0) - v.kcal;
+
+        $("simHoy").textContent = !metas ? "" : queda > 0 ? `Hoy llevas ${miles(v.kcal)} kcal. Te quedan unas ${miles(queda)}.` : `Hoy llevas ${miles(v.kcal)} kcal, ya llegaste a tu referencia.`;
+
+    }
+
+    // El veredicto sale de tus números, no de la IA. Nunca manda a saltarse una comida.
+    function juzgar(c, f) {
+
+        const v = hoyLleva(), meta = metas ? metas.calorias : 2000, queda = meta - v.kcal, tope = meta * 1.05, q = parte(c, f), total = v.kcal + q.calorias, bueno = q.calorias > 0 && q.proteina * 4 / q.calorias >= .2;
+
+        const porcion = [.75, .5].find((x) => x < f && v.kcal + c.calorias * x <= tope);
+
+        if (total <= tope) {
+
+            const resto = meta - total, temprano = new Date().getHours() < 17;
+
+            return { bien: true, t: f < 1 ? "Así sí" : "Sí, dale", p: (resto > 0 ? `Te quedarían unas ${miles(resto)} kcal${temprano && resto < 500 ? ", así que la cena tendría que ser ligera." : " para el resto del día."}` : "Llegarías justo a tu referencia.") + (bueno ? " Además suma buena proteína." : " Tiene poca proteína: acompáñalo con huevo, pollo o yogur si puedes.") };
+
+        }
+
+        if (q.calorias <= 300) return { bien: true, t: "Si tienes hambre, sí", p: "Te pasas por poco y eso no cambia tu avance. Come tranquilo, sin apuro." };
+
+        if (porcion) return { t: porcion === .5 ? "Mejor la mitad" : "Mejor un poco menos", p: `Completo te pasarías por unas ${miles(total - meta)} kcal. Con ${porcion === .5 ? "la mitad" : "tres cuartos"} quedas bien; guarda o comparte el resto.` };
+
+        if (queda > 300) return { t: "Mejor algo más ligero", p: `Te pasarías por unas ${miles(total - meta)} kcal. Busca algo de hasta ${miles(Math.round(queda / 50) * 50)} kcal con proteína, como pollo a la plancha con ensalada.` };
+
+        return { t: "Hoy no te conviene", p: (queda > 0 ? "Ya estás cerca de tu referencia" : "Ya llegaste a tu referencia") + " y esto es bastante. Si tienes hambre, come algo ligero: huevos, yogur natural, fruta o ensalada con atún. No te saltes comidas para compensar; mañana sigues normal." };
+
+    }
+
+    function simular(c) { prueba = { c, f: 1 }; $("simEntrada").hidden = true; pintarSimulacion(); }
+
+    function pintarSimulacion() {
+
+        const { c, f } = prueba, j = juzgar(c, f), q = parte(c, f), v = hoyLleva(), mk = metas ? metas.calorias : 2000, mp = metaHoy();
+
+        const barra = (t, ya, mas, meta, u, clase) => { const tope = Math.max(meta, ya + mas), w = (n) => (n / tope * 100).toFixed(1); return `<div class="sim-barra"><div><span>${t}</span><b>${miles(ya + mas)} de ${miles(meta)}${u}</b></div><span class="riel ${clase}"><i class="ya" style="width:${w(ya)}%"></i><i class="mas" style="width:${w(mas)}%"></i>${ya + mas > meta ? `<em style="left:${w(meta)}%"></em>` : ""}</span></div>`; };
+
+        $("simHoy").textContent = "";
+
+        $("simResultado").innerHTML = `
+            <p class="sim-que">${esc(c.nombre)}<small>${miles(q.calorias)} kcal · ${q.proteina} g de proteína${c.detalle ? " · " + esc(c.detalle) : ""}</small></p>
+            <h2 class="veredicto${j.bien ? "" : " medio"}">${j.t}</h2>
+            <p class="sim-por">${j.p}</p>
+            <div class="porciones" role="group" aria-label="Porción">${[[1, "Todo"], [.75, "Tres cuartos"], [.5, "La mitad"]].map(([n, t]) => `<button type="button" data-porcion="${n}" aria-pressed="${n === f}">${t}</button>`).join("")}</div>
+            ${barra("Calorías", v.kcal, q.calorias, mk, "", "")}${barra("Proteína", v.prot, q.proteina, mp, " g", "prote")}
+            <p class="nota-pie">Lo rayado es lo que sumaría. Es una estimación${c.confianza ? ` con confianza ${esc(c.confianza)}` : ""} y no se anotó nada.</p>
+            <button type="button" class="principal" data-otra-prueba>Probar otra cosa</button>
+            <button type="button" class="enlace centro" data-comido>Me lo comí, anotarlo</button>`;
+
+    }
+
     function calcular(que, texto, imagen) {
 
-        const menu = que === "menu";
+        const menu = que === "menu", simula = que === "simular";
 
-        if (!texto && !imagen) { $(menu ? "textoMenu" : "textoPlato").focus(); return; }
+        if (!texto && !imagen) { $(CAMPO[que]).focus(); return; }
 
-        return trabajar(menu ? "Comparando los platos…" : "Calculando tu plato…", async () => {
+        return trabajar(menu ? "Comparando los platos…" : simula ? "Simulando…" : "Calculando tu plato…", async () => {
 
             const r = await api(menu ? "comidaMenu" : "comidaAnalizar", { texto, ...(imagen ? { imagen } : {}) });
+
+            if (simula) { simular(r.comida); return; }
 
             if (!menu) { revisar(r.comida); return; }
 
@@ -365,7 +434,13 @@
 
         const d = b.dataset;
 
-        if (d.ir) { if (d.ir === "hoy") { dia = null; pintar(); } ir(d.ir); }
+        if (d.ir) { if (d.ir === "hoy") { dia = null; pintar(); } if (d.ir === "simular") limpiarSimulacion(); ir(d.ir); }
+
+        else if (d.porcion) { prueba.f = Number(d.porcion); pintarSimulacion(); }
+
+        else if ("otraPrueba" in d) { limpiarSimulacion(); window.scrollTo({ top: 0 }); }
+
+        else if ("comido" in d) revisar({ ...parte(prueba.c, prueba.f), nombre: prueba.c.nombre + ({ 0.75: " (tres cuartos)", 0.5: " (la mitad)" }[prueba.f] || ""), detalle: prueba.c.detalle, precio: prueba.c.precio, confianza: prueba.c.confianza, duda: prueba.c.duda });
 
         else if (d.foto) { destinoFoto = d.foto; $("archivo").value = ""; $("archivo").click(); }
 
@@ -408,6 +483,8 @@
 
         else if (e.target.id === "formMenu") calcular("menu", $("textoMenu").value.trim());
 
+        else if (e.target.id === "formSimular") calcular("simular", $("textoSimular").value.trim());
+
         else if (e.target.id === "formGuardar") guardar(e.target);
 
         // Solo queda fija la meta que cambiaste; las demás siguen calculándose solas
@@ -430,7 +507,7 @@
 
         if (!a) return;
 
-        try { await calcular(que, $(que === "menu" ? "textoMenu" : "textoPlato").value.trim(), await achicar(a)); } catch (e) { decir(e.message, true); }
+        try { await calcular(que, $(CAMPO[que]).value.trim(), await achicar(a)); } catch (e) { decir(e.message, true); }
 
     });
 

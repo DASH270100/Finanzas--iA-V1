@@ -102,6 +102,29 @@ h2{ margin:34px 0 12px; font-size:27px; line-height:1; font-weight:800; letter-s
 .mu-fin strong{ display:block; font-size:190px; line-height:.9; font-weight:900; font-stretch:62%; text-shadow:0 0 40px rgba(125,249,255,.6); }
 .mu-fin small{ font-size:.25em; margin-left:8px; }
 
+.simular{ display:flex; align-items:center; justify-content:space-between; gap:16px; width:100%; min-height:84px; margin-top:14px; padding:16px 22px; border:1px solid var(--hielo); border-radius:28px; background:var(--vidrio); text-align:left; }
+.simular span{ font-size:28px; line-height:1; font-weight:800; font-stretch:62%; text-transform:uppercase; }
+.simular small{ display:block; margin-top:7px; font-size:15px; line-height:1.3; font-weight:500; font-stretch:100%; text-transform:none; color:var(--suave); }
+.simular svg{ color:var(--hielo); }
+#simEntrada{ margin-top:18px; }
+.veredicto{ margin:20px 0 10px; font-size:clamp(46px,14vw,70px); line-height:.9; font-weight:900; color:var(--hielo); }
+.veredicto.medio{ color:#fff; }
+.sim-que{ font-weight:700; }
+.sim-que small{ display:block; margin-top:2px; font-weight:500; font-size:14px; color:var(--suave); }
+.sim-por{ margin-top:10px; font-size:17px; color:var(--suave); }
+.porciones{ display:flex; gap:8px; margin:20px 0 4px; padding:0; border:0; }
+.porciones button{ flex:1; min-height:48px; border-radius:99px; border:1px solid var(--linea); background:var(--vidrio); font-weight:700; }
+.porciones button[aria-pressed=true]{ background:var(--hielo); border-color:var(--hielo); color:#04050D; }
+.sim-barra{ margin-top:20px; }
+.sim-barra div{ display:flex; justify-content:space-between; align-items:baseline; gap:12px; font-weight:600; }
+.sim-barra b{ font-size:23px; font-weight:800; font-stretch:62%; white-space:nowrap; }
+.sim-barra span.riel{ position:relative; display:flex; height:16px; margin-top:7px; border-radius:99px; background:rgba(255,255,255,.12); overflow:hidden; }
+.riel i{ display:block; height:100%; transition:width .4s; }
+.riel .ya{ background:#7B96FF; }
+.riel .mas{ background:repeating-linear-gradient(115deg,#fff 0 5px,rgba(255,255,255,.45) 5px 10px); }
+.riel.prote .ya{ background:var(--hielo); }
+.riel em{ position:absolute; top:0; bottom:0; width:3px; background:#04050D; box-shadow:0 0 0 1px #fff; }
+
 .cinta{ overflow:hidden; white-space:nowrap; margin:26px calc(50% - 50vw) 0; padding:10px 0; background:var(--azul); font-size:21px; font-weight:800; letter-spacing:.02em; transform:rotate(-1.2deg); }
 .cinta span{ display:inline-block; animation:correr 24s linear infinite; }
 .cinta b{ color:var(--hielo); margin:0 14px; font-weight:800; }

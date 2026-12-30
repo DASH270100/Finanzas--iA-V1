@@ -15,7 +15,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="comidas.css?v=5">
+    <link rel="stylesheet" href="comidas.css?v=6">
 </head>
 <body data-pantalla="hoy">
 
@@ -47,6 +47,7 @@
             <button type="submit" aria-label="Calcular"><svg aria-hidden="true"><use href="#c-ir"></use></svg></button>
         </form>
         <button type="button" class="enlace centro" id="aMano">Anotar a mano</button>
+        <button type="button" class="simular" data-ir="simular"><span>¿Me lo como?<small>Simula antes de comer, sin anotarlo</small></span><svg aria-hidden="true"><use href="#c-sigue"></use></svg></button>
         <div class="cinta" id="cinta" aria-hidden="true"></div>
         <dl class="datos" id="datos"></dl>
         <div id="animos">
@@ -61,6 +62,21 @@
         </div>
         <h2 id="listaTitulo">Lo que comiste</h2>
         <div id="lista"></div>
+    </section>
+
+    <!-- SIMULAR -->
+    <section data-seccion="simular" hidden>
+        <h1>¿Me lo como?</h1>
+        <p class="consejo-mover" id="simHoy"></p>
+        <div id="simEntrada">
+            <button type="button" class="foto" data-foto="simular"><svg aria-hidden="true"><use href="#c-camara"></use></svg><span>Foto de lo que quieres<small>También sirve la foto de una carta o un empaque</small></span></button>
+            <form id="formSimular">
+                <label for="textoSimular">O escríbelo</label>
+                <textarea id="textoSimular" maxlength="600" rows="3" placeholder="Hamburguesa con papas y gaseosa"></textarea>
+                <button type="submit" class="principal">Simular</button>
+            </form>
+        </div>
+        <div id="simResultado" aria-live="polite"></div>
     </section>
 
     <!-- MENÚ -->
@@ -121,13 +137,14 @@
     <symbol id="c-volver" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
     <symbol id="c-camara" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
     <symbol id="c-hoy" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 8 8"/><circle cx="12" cy="12" r="2.5"/></symbol>
+    <symbol id="c-sigue" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
     <symbol id="c-ir" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
     <symbol id="c-menu" viewBox="0 0 24 24"><path d="M6 3v7a2 2 0 0 0 4 0V3M8 12v9M17 21v-7h-3V7c0-2 1-4 3-4z"/></symbol>
     <symbol id="c-mover" viewBox="0 0 24 24"><circle cx="14" cy="4.5" r="2"/><path d="M13 9l-3 5 4 3v5M10 14l-2 4-4 1M13 9l-5 1-2 3M13 9l3 3h4"/></symbol>
     <symbol id="c-semana" viewBox="0 0 24 24"><path d="M5 20v-7M12 20V5M19 20v-10"/></symbol>
 </svg>
 
-<script src="comidas.js?v=5"></script>
+<script src="comidas.js?v=6"></script>
 <script src="mover.js?v=1"></script>
 </body>
 </html>
