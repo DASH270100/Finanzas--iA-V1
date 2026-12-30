@@ -126,7 +126,7 @@
         $("lista").innerHTML = comidas.length ? [...comidas].reverse().map((c) => `
             <div class="fila"><div><strong>${esc(c.nombre)}</strong><small>${esc(c.hora)} · ${red(c.calorias)} kcal${c.precio ? " · " + soles(c.precio) : ""}</small></div>
             <b>${red(c.proteina)} g</b><button type="button" class="quitar${porBorrar === c.id ? " seguro" : ""}" data-borrar="${esc(c.id)}" aria-label="Borrar ${esc(c.nombre)}">${porBorrar === c.id ? "¿Seguro?" : "Borrar"}</button></div>`).join("")
-            : '<p class="vacio">Nada todavía. Toca Anotar y mándale una foto a tu plato.</p>';
+            : '<p class="vacio">Nada todavía. Tómale una foto a tu plato o escribe qué comiste.</p>';
 
         // Lo que más repites
         const veces = new Map();
@@ -205,6 +205,8 @@
             $("hoja").close();
 
             $("textoPlato").value = $("textoMenu").value = "";
+
+            $("textoPlato").style.height = "";
 
             limpiarMenu();
 
@@ -331,6 +333,13 @@
         else if (e.target.id === "formMeta") trabajar("", async () => { const r = await api("comidaMeta", { meta: Number($("h-meta").value) }); $("hoja").close(); recibir(r); avisar("Meta guardada"); }, true);
 
     });
+
+    // La barra crece con el texto; Enter calcula
+    const ajustar = () => { const t = $("textoPlato"); t.style.height = "auto"; t.style.height = Math.min(160, t.scrollHeight + 2) + "px"; };
+
+    $("textoPlato").addEventListener("input", ajustar);
+
+    $("textoPlato").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("formPlato").requestSubmit(); } });
 
     $("archivo").addEventListener("change", async () => {
 

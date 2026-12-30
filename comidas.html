@@ -15,7 +15,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="comidas.css?v=2">
+    <link rel="stylesheet" href="comidas.css?v=3">
 </head>
 <body data-pantalla="hoy">
 
@@ -42,6 +42,11 @@
             <p id="falta"></p>
         </div>
         <button type="button" class="foto foto-hoy" data-foto="plato"><svg aria-hidden="true"><use href="#c-camara"></use></svg><span>Foto del plato</span></button>
+        <form id="formPlato" class="escribir">
+            <textarea id="textoPlato" maxlength="600" rows="1" placeholder="O escribe: lomo saltado, 15" aria-label="Escribe qué comiste"></textarea>
+            <button type="submit" aria-label="Calcular"><svg aria-hidden="true"><use href="#c-ir"></use></svg></button>
+        </form>
+        <button type="button" class="enlace centro" id="aMano">Anotar a mano</button>
         <div class="cinta" id="cinta" aria-hidden="true"></div>
         <dl class="datos" id="datos"></dl>
         <div id="frecuentes" hidden>
@@ -50,18 +55,6 @@
         </div>
         <h2 id="listaTitulo">Lo que comiste</h2>
         <div id="lista"></div>
-    </section>
-
-    <!-- ANOTAR -->
-    <section data-seccion="anotar" hidden>
-        <h1>¿Qué comiste?</h1>
-        <button type="button" class="foto" data-foto="plato"><svg aria-hidden="true"><use href="#c-camara"></use></svg><span>Foto del plato<small>Calcula proteína y calorías</small></span></button>
-        <form id="formPlato">
-            <label for="textoPlato">O escríbelo</label>
-            <textarea id="textoPlato" maxlength="600" rows="3" placeholder="Lomo saltado con arroz, 15 soles"></textarea>
-            <button type="submit" class="principal">Calcular</button>
-        </form>
-        <button type="button" class="enlace" id="aMano">Ya sé los números, anotar a mano</button>
     </section>
 
     <!-- MENÚ -->
@@ -88,7 +81,6 @@
 
 <nav aria-label="Comidas">
     <button type="button" data-ir="hoy" aria-current="page"><svg aria-hidden="true"><use href="#c-hoy"></use></svg>Hoy</button>
-    <button type="button" data-ir="anotar"><svg aria-hidden="true"><use href="#c-mas"></use></svg>Anotar</button>
     <button type="button" data-ir="menu"><svg aria-hidden="true"><use href="#c-menu"></use></svg>Menú</button>
     <button type="button" data-ir="semana"><svg aria-hidden="true"><use href="#c-semana"></use></svg>Semana</button>
 </nav>
@@ -103,11 +95,11 @@
     <symbol id="c-volver" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
     <symbol id="c-camara" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
     <symbol id="c-hoy" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 8 8"/><circle cx="12" cy="12" r="2.5"/></symbol>
-    <symbol id="c-mas" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="c-ir" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
     <symbol id="c-menu" viewBox="0 0 24 24"><path d="M6 3v7a2 2 0 0 0 4 0V3M8 12v9M17 21v-7h-3V7c0-2 1-4 3-4z"/></symbol>
     <symbol id="c-semana" viewBox="0 0 24 24"><path d="M5 20v-7M12 20V5M19 20v-10"/></symbol>
 </svg>
 
-<script src="comidas.js?v=2"></script>
+<script src="comidas.js?v=3"></script>
 </body>
 </html>
