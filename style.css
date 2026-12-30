@@ -6892,3 +6892,15 @@ html[data-tema="mesa"] .bt-moneda{
 html[data-tema="mesa"] .bt-moneda::before{ display:none; }
 html[data-tema="mesa"] .bt-m-valor{ font-weight:650; letter-spacing:-.04em; }
 html[data-tema="mesa"] .billete-overlay{ background:radial-gradient(55% 40% at 50% 36%, rgba(255,255,255,.10), transparent 70%), rgba(0,0,0,.9); }
+
+/* Botón a la pantalla de Comidas (solo administrador) */
+.ir-comidas[hidden]{ display:none; }
+.ir-comidas{ display:inline-flex; align-items:center; gap:7px; min-height:48px; margin-left:auto; padding:0 18px; border-radius:999px; border:1px solid #7DF9FF; background:#04050D; color:#fff; font-size:14px; font-weight:700; text-decoration:none; white-space:nowrap; box-shadow:0 0 18px rgba(46,91,255,.5); }
+.ir-comidas .ico{ width:17px; height:17px; color:#7DF9FF; }
+@media (max-width:640px){
+    #switchCuenta:has(.ir-comidas:not([hidden])){ gap:8px; }
+    #switchCuenta:has(.ir-comidas:not([hidden])) .switch-pastilla{ flex:1; min-width:0; }
+    #switchCuenta:has(.ir-comidas:not([hidden])) .switch-pastilla button{ min-width:0; padding:8px 6px; font-size:12.5px; }
+    #switchCuenta:has(.ir-comidas:not([hidden])) .switch-pastilla .ico{ display:none; }
+    .ir-comidas{ padding:0 13px; font-size:13px; }
+}

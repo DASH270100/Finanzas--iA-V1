@@ -34,6 +34,8 @@ function renderTodo() {
 
     if (window.compartido) compartido.render();
 
+    $("irComidas").hidden = !esAdmin();
+
     plan.contar();
 
     if (window.extras) extras.render();
