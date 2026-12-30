@@ -55,7 +55,7 @@
         // Sin sesión válida: se entra por la app de finanzas
         if (["PIN incorrecto", "ACCESO_PAUSADO", "CAMBIAR_CLAVE"].includes(r.error)) { location.replace("./"); throw new Error("Vuelve a entrar en Finanzas."); }
 
-        throw new Error(r.error === "Acción desconocida" ? "Comidas no está activa en esta cuenta." : r.error || "No se pudo completar.");
+        throw new Error(r.error === "Acción desconocida" ? "Falta activar Comidas en Apps Script: la línea en Codigo.gs y una Nueva versión en Implementar." : r.error || "No se pudo completar.");
 
     }
 
