@@ -169,7 +169,7 @@
 
         const dSem = diario.filter((x) => claves.has(x.fecha));
 
-        $("datosAnimo").innerHTML = dato("Energía", media(dSem, "energia")) + dato("Conmigo mismo", media(dSem, "animo"));
+        $("datosAnimo").innerHTML = dato("Energía", media(dSem, "energia")) + dato("Conmigo mismo", media(dSem, "animo")) + dato("Movimiento", suma(dSem, "minutos") + " min");
 
         pintarPeso();
 
@@ -433,6 +433,9 @@
         try { await calcular(que, $(que === "menu" ? "textoMenu" : "textoPlato").value.trim(), await achicar(a)); } catch (e) { decir(e.message, true); }
 
     });
+
+    // Para mover.js: anota los minutos de la rutina
+    window.comidasApp = { minutos: async (n) => recibir(await api("comidaDia", { minutos: n })) };
 
     // ---------- Inicio ----------
 

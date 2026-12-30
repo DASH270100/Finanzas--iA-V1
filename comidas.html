@@ -15,7 +15,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="comidas.css?v=4">
+    <link rel="stylesheet" href="comidas.css?v=5">
 </head>
 <body data-pantalla="hoy">
 
@@ -77,6 +77,16 @@
         <div id="menuResultado"></div>
     </section>
 
+    <!-- MOVER -->
+    <section data-seccion="mover" hidden>
+        <h1>A moverte</h1>
+        <p class="consejo-mover">Sin saltos. Solo necesitas una silla y una pared. Dos o tres días por semana es un gran comienzo.</p>
+        <div id="rutinas"></div>
+        <p class="cuidado">Para si algo te duele. Si sientes dolor en el pecho, mareo fuerte o mucha falta de aire, detente y busca atención médica.</p>
+        <h2>Los movimientos</h2>
+        <div id="ejercicios"></div>
+    </section>
+
     <!-- SEMANA -->
     <section data-seccion="semana" hidden>
         <h1>Progreso</h1>
@@ -95,12 +105,15 @@
 <nav aria-label="Comidas">
     <button type="button" data-ir="hoy" aria-current="page"><svg aria-hidden="true"><use href="#c-hoy"></use></svg>Hoy</button>
     <button type="button" data-ir="menu"><svg aria-hidden="true"><use href="#c-menu"></use></svg>Menú</button>
+    <button type="button" data-ir="mover"><svg aria-hidden="true"><use href="#c-mover"></use></svg>Mover</button>
     <button type="button" data-ir="semana"><svg aria-hidden="true"><use href="#c-semana"></use></svg>Progreso</button>
 </nav>
 
 <input id="archivo" type="file" accept="image/*" hidden>
 
 <dialog id="hoja" aria-labelledby="hojaTitulo"></dialog>
+
+<dialog id="jugador" aria-labelledby="muNombre"></dialog>
 
 <div id="aviso" class="aviso" role="status" aria-live="polite"></div>
 
@@ -110,9 +123,11 @@
     <symbol id="c-hoy" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 8 8"/><circle cx="12" cy="12" r="2.5"/></symbol>
     <symbol id="c-ir" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
     <symbol id="c-menu" viewBox="0 0 24 24"><path d="M6 3v7a2 2 0 0 0 4 0V3M8 12v9M17 21v-7h-3V7c0-2 1-4 3-4z"/></symbol>
+    <symbol id="c-mover" viewBox="0 0 24 24"><circle cx="14" cy="4.5" r="2"/><path d="M13 9l-3 5 4 3v5M10 14l-2 4-4 1M13 9l-5 1-2 3M13 9l3 3h4"/></symbol>
     <symbol id="c-semana" viewBox="0 0 24 24"><path d="M5 20v-7M12 20V5M19 20v-10"/></symbol>
 </svg>
 
-<script src="comidas.js?v=4"></script>
+<script src="comidas.js?v=5"></script>
+<script src="mover.js?v=1"></script>
 </body>
 </html>

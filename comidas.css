@@ -58,7 +58,49 @@ h2{ margin:34px 0 12px; font-size:27px; line-height:1; font-weight:800; letter-s
 .peso p{ margin-top:14px; font-weight:600; color:var(--suave); }
 #pesoGrafico svg{ display:block; width:100%; height:auto; margin-top:18px; overflow:visible; }
 #pesoGrafico text{ fill:var(--suave); stroke:none; font-size:13px; font-weight:600; }
-.datos.dos{ grid-template-columns:1fr 1fr; margin-top:12px; }
+.datos.dos{ grid-template-columns:repeat(3,auto); margin-top:12px; }
+
+.muneco{ display:block; stroke:none; width:100%; height:auto; }
+.mu-fondo{ stroke:rgba(238,241,255,.4); stroke-width:3; }
+.mu-cerca{ stroke:#fff; stroke-width:9; }
+.mu-lejos{ stroke:#4C63B8; stroke-width:9; }
+.mu-torso{ stroke:var(--hielo); stroke-width:15; }
+.mu-pecho{ stroke:var(--hielo); fill:var(--hielo); stroke-width:9; }
+.mu-brazo{ stroke:#fff; }
+.mu-cerca circle{ fill:#fff; stroke:none; }
+.consejo-mover{ max-width:34ch; font-size:17px; color:var(--suave); }
+.rutina{ display:grid; grid-template-columns:104px 1fr; gap:4px 16px; align-items:center; padding:20px 0; border-bottom:1px solid var(--linea); }
+.rutina h2{ margin:0 0 6px; font-size:29px; }
+.rutina p{ font-size:15px; color:var(--suave); }
+.rutina small{ display:block; margin-top:6px; font-size:14px; font-weight:600; color:var(--hielo); }
+.rutina button{ grid-column:2; justify-self:start; }
+.rutina.primera{ display:block; margin-top:18px; padding:22px; border:0; border-radius:30px; background:linear-gradient(170deg,#2E5BFF,#15309C); }
+.primera .muneco{ width:min(100%,250px); margin:0 auto 10px; }
+.primera h2{ font-size:44px; font-weight:900; }
+.primera p, .primera small{ color:#fff; font-size:16px; }
+.cuidado{ margin-top:20px; font-size:15px; color:var(--suave); }
+#ejercicios{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px 12px; }
+#ejercicios figcaption{ margin-top:6px; font-size:14px; line-height:1.25; font-weight:600; text-align:center; }
+#jugador{ max-width:none; width:100vw; height:100dvh; max-height:none; margin:0; padding:max(14px,env(safe-area-inset-top)) 22px calc(18px + env(safe-area-inset-bottom)); border:0; border-radius:0; background:radial-gradient(circle at 50% 36%,#15309C,#04050D 66%); }
+#jugador[open]{ display:flex; flex-direction:column; }
+#jugador > *{ width:100%; max-width:520px; margin-inline:auto; flex:none; }
+#jugador[data-fase=pausa], #jugador[data-fase=listo]{ background:#080B1C; }
+.mu-barra{ display:flex; justify-content:space-between; align-items:center; font-weight:600; color:var(--suave); }
+.mu-barra .enlace{ margin:0; padding:0; }
+#jugador h2{ margin-top:6px; font-size:clamp(40px,12.5vw,60px); line-height:.9; }
+#jugador .muneco{ flex:1 1 0; min-height:120px; }
+.mu-tiempo{ display:flex; align-items:baseline; gap:12px; font-weight:600; color:var(--suave); }
+.mu-tiempo strong{ min-width:1.1em; font-size:84px; line-height:.9; font-weight:900; font-stretch:62%; color:#fff; font-variant-numeric:tabular-nums; text-shadow:0 0 30px rgba(125,249,255,.5); }
+.mu-avance{ height:8px; margin-block:10px 14px !important; border-radius:9px; background:var(--linea); overflow:hidden; }
+.mu-avance i{ display:block; height:100%; border-radius:inherit; background:var(--hielo); transition:width 1s linear; }
+#jugador p{ font-size:17px; color:#fff; min-height:2.9em; }
+#jugador .mu-facil{ min-height:0; margin-top:4px; font-size:15px; color:var(--suave); }
+.mu-botones{ display:flex; gap:10px; margin-top:14px !important; }
+.mu-botones button{ flex:1; margin:0; min-height:56px; }
+.mu-fin{ margin-block:auto; text-align:center; }
+.mu-fin span{ font-size:26px; font-weight:800; font-stretch:62%; text-transform:uppercase; color:var(--hielo); }
+.mu-fin strong{ display:block; font-size:190px; line-height:.9; font-weight:900; font-stretch:62%; text-shadow:0 0 40px rgba(125,249,255,.6); }
+.mu-fin small{ font-size:.25em; margin-left:8px; }
 
 .cinta{ overflow:hidden; white-space:nowrap; margin:26px calc(50% - 50vw) 0; padding:10px 0; background:var(--azul); font-size:21px; font-weight:800; letter-spacing:.02em; transform:rotate(-1.2deg); }
 .cinta span{ display:inline-block; animation:correr 24s linear infinite; }
