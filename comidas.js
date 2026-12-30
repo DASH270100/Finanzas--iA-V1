@@ -375,6 +375,9 @@
 
             const r = await api(menu ? "comidaMenu" : "comidaAnalizar", { texto, ...(imagen ? { imagen } : {}) });
 
+            // Un plato en 0 no sirve para decidir ni para anotar
+            if (!menu && !(num(r.comida.calorias) > 0) && !r.comida.sinCalorias) throw new Error("No pude calcular ese plato. Agrega qué trae, por ejemplo: 2 hamburguesas, papas medianas y gaseosa.");
+
             if (simula) { simular(r.comida); return; }
 
             if (!menu) { revisar(r.comida); return; }
